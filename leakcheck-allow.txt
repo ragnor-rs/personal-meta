@@ -1,0 +1,460 @@
+# leakcheck allowlist — values reviewed and accepted as non-identifying.
+#
+# `scripts/leakcheck.py` reports every string that occurs BOTH in a tracked file
+# and in the private corpus. Most such overlaps are not leaks: this engine writes
+# the corpus, so its own vocabulary is in both by construction, and its matchers
+# are built out of ordinary words that any Russian-language corpus contains.
+#
+# Each line below was read individually. A value belongs here only if publishing
+# it asserts nothing about the corpus subject. A name, a place, a group, a venue,
+# a quoted message or an identifier does NOT belong here — it gets replaced in
+# the source file instead. Every entry is a hole in the scan, so adding one is a
+# decision, not a convenience.
+#
+# Blank lines and `#` comments are ignored. Two entry forms:
+#
+#   Big Five                        global — exempt in every tracked file
+#   docs/example-cast.md :: Acme    scoped — exempt in that file only
+#
+# Prefer the scoped form. A bare value holes the scan repo-wide and for good:
+# once a surname is listed because an invented cast uses it, the same surname
+# quoted into any file later is exempt too and nothing says so. A value drawn
+# from the corpus — every REVERSE finding — must be scoped, because this file is
+# itself tracked and scanned, so a bare line would publish the private spelling
+# here and then suppress the finding that reported it.
+#
+# Re-run:  python3 scripts/leakcheck.py --deep
+
+
+# --- PROPER --------------------------------------------------
+# Capitalised phrases: section headings, schema field labels and UI nouns from
+# this engine's own documentation. They are in the corpus because the engine
+# wrote them into the profile files it maintains.
+
+Big Five
+Big Five Assessment
+Chronological Order
+Claude Code
+Contact Name
+Coverage Tiers
+Data Sources
+Date Formats
+Date Range
+Drive Docs
+Drive Sheet
+Dunbar Layers
+Emotional Content
+Every Telegram
+Firstname Lastname
+For Russian
+Generate Report
+Google Sheets
+Historical Context
+Identity Precedence
+Import Complete
+Issue Type
+Issues Found
+Last Name
+Laziness Protocol
+Live Sources
+Mandatory Rule
+Milestone Unit
+Model Context Protocol
+Needs Work
+Not Use
+Only Fields
+Our Pledge
+Profile Files
+Project Overview
+Quality Gates
+Quarterly Context
+Rating Scale
+Release Date
+Report Template
+Returns None
+Sample Size
+Schema Files
+Security Policy
+Someone With
+Source Availability
+Source Text Requirement
+Sources Enum
+Structure Check
+Telegram Desktop
+The Desktop
+The Latin
+The Read
+This Code
+Timeline Doc
+Two Telegram
+Use For
+Use When
+Verification Level
+Verification Levels
+Violation Types
+Your Name
+Your Rating
+
+# --- QUOTED --------------------------------------------------
+# Quoted strings: bare script filenames, schema enum values and doc phrases.
+# Same reason as above — engine vocabulary, round-tripped through the profile.
+#
+# A tracked file's full repo-relative path is NOT listed here: git publishes the
+# file under that name, so no string spelling it can leak anything. That set is
+# computed in `tracked_path_allow()`, which is why entries like
+# `scripts/extract_gates.py` are absent while the bare `ingest_corrections.py`
+# — a filename, not a path — stays.
+
+Is this losing meaning?
+Person referenced in milestone(s) but not actively tracked
+Timeline + emails.db
+execution_under_engagement
+ingest_corrections.py
+live location shared
+meaningful exchanges
+never renumber an id
+no provenance marker at all
+the previous version
+| File | Records | Date Range |
+
+# --- CYRILLIC ------------------------------------------------
+# Russian phrases the matchers are MADE OF: calendar keywords and the emotional
+# stem list. Each one necessarily occurs in a Russian corpus — that is its
+# purpose. None is a quotation from any particular message.
+
+
+# --- PHONE ----------------------------------------------------
+# An obviously synthetic placeholder in the example cast.
+
++10000000000
+
+# --- REVERSE, file-scoped -----------------------------------------
+# REVERSE findings: each value was drawn from the CORPUS — a people.json name or
+# variant, or a telegram chat title — and collided with a tracked file that uses
+# the same string for something else. The invented cast in docs/example-cast.md
+# deliberately uses common Russian and Latin given names, because distinct
+# people sharing a first name is the condition several matching rules exist for;
+# the rest are ordinary words that a Russian corpus also happens to use as a
+# chat title, or transliteration examples in the schema docs.
+#
+# Never written as a bare value, and the entry names the TRACKED spelling rather
+# than the corpus one. A corpus spelling routinely differs from the published one
+# by case or punctuation alone, and that difference is what a bare entry
+# publishes — with the entry then suppressing the finding that reports it.
+# Matching is normalised, so the published spelling suppresses the finding just
+# as well while asserting nothing.
+#
+# A surname or a full name does not qualify in either form.
+
+.claude/rules/extraction-standards.md :: Надежда
+.claude/skills/extract/SKILL.md :: Nikita
+.claude/skills/extract/SKILL.md :: Sergey
+.claude/skills/extract/SKILL.md :: Tomas
+.claude/skills/extract/SKILL.md :: Vasiliy
+.claude/skills/validate-data/SKILL.md :: Nikita
+docs/example-cast.md :: Tomas
+docs/example-cast.md :: Александр
+docs/example-cast.md :: Надежда
+docs/people-schema.md :: Sergey
+docs/people-schema.md :: Vasiliy
+docs/sources.md :: Встреча
+scripts/calendar_filter.py :: Nikita
+scripts/calendar_filter.py :: Встреча
+scripts/emotional_keywords.py :: Надежда
+scripts/identity_check.py :: Nikita
+scripts/make_sample.py :: Tomas
+scripts/make_sample.py :: Александр
+scripts/make_sample.py :: вторник
+scripts/participant_audit.py :: Tomas
+
+# --- VOCAB ------------------------------------------------
+# Lone capitalised tokens inside this engine's matcher vocabulary — regex
+# patterns and keyword collections. Every one was read individually and falls
+# into exactly one of four groups, none of which says anything about the
+# subject:
+#   engine terms      gate names, tiers, verdicts, enum values, SQL keywords
+#   schema terms      domains, categories, source names, field labels
+#   calendar generics meal, chore, transport and family words the filters match
+#   emotional stems   the bilingual fixtures in emotional_keywords.py
+#
+# The cast names and placeholder organisations are the fifth group and are NOT
+# here — they are file-scoped below, because they are the name-shaped ones.
+#
+# A bank, a clinic, a broker, a venue or a product name does NOT belong here.
+# This section exists because exactly those reached a published file once: the
+# forward extractors need two capitalised words in a row or a 12-character
+# Cyrillic run, so a single proper noun in a regex passed the whole scan.
+
+ACTIVE
+AND
+Actual
+Alternate
+Ambiguous
+Angry
+Annual
+Argument
+Auto
+BLOAT
+Background
+Became
+Burnout
+CLAUDE
+CYRILLIC
+Calendar
+Call
+Candidates
+Career
+Categories
+Chat
+Chats
+Cleared
+Code
+Connect
+Contacts
+Content
+Context
+Copyright
+Currency
+DISTINCT
+Declining
+Deep
+Diagnosed
+Disk
+Drive
+Driver
+Dunbar
+EMAIL
+EMPTY
+Emails
+Emotional
+Ended
+Enjoyed
+Enum
+Evidence
+Expected
+Explained
+FAIL
+FOLDED
+FORWARD
+FROM
+Family
+Father
+February
+Felt
+Final
+Finally
+First
+Flight
+Formula
+Full
+GREEN
+Gmail
+Google
+Group
+Groups
+HANDLE
+HIGH
+HISTORY
+Health
+Help
+Hobby
+Humiliated
+Invoice
+Joined
+Keep
+Keys
+LOW
+Last
+Layer
+Levels
+MASTER
+MEDIUM
+MISMATCH
+Meet
+Messages
+Meta
+Minimum
+Monday
+Moved
+NOT
+NULL
+Name
+Named
+Notes
+Numb
+OVER
+Overwhelmed
+PASS
+PEOPLE
+PHONE
+PLAN
+PROPER
+Parent
+Parents
+Path
+Period
+Physical
+Picked
+Portuguese
+Presence
+Project
+Published
+Pull
+Purpose
+QUOTED
+Quieter
+RED
+REVERSE
+Ratio
+Rejection
+Relief
+Renewed
+Replaced
+Replaces
+Replied
+Request
+Requirement
+Response
+Resumed
+Rule
+SELECT
+STABLE
+STALE
+Sadness
+Same
+Saved
+Scope
+Second
+Session
+Signal
+Signed
+Social
+Source
+Sources
+Started
+Status
+Study
+Takeout
+Telegram
+Terrified
+Text
+Thursday
+Timeline
+Trip
+Types
+UNDER
+UNVERIFIABLE
+UNVERIFIED
+Urge
+VERIFIED
+VOCAB
+Verification
+Violation
+WHERE
+Welcome
+WhatsApp
+Whole
+Window
+Winter
+Wrote
+YELLOW
+Year
+Your
+Встретил
+Глаша
+Жизнь
+Заказал
+Записался
+Купил
+Любой
+Одиночество
+Оформил
+Переехал
+Поздравил
+Сердце
+Сильное
+Тревога
+
+# --- VOCAB, file-scoped ------------------------------------------
+# The same matcher vocabulary as the section above, for the tokens that are
+# NAME-shaped: the invented cast of docs/example-cast.md and the placeholder
+# organisations, as they appear in the fixture and self-test literals of the
+# scripts named here. They are inert where they are written and would not be
+# anywhere else, which is the whole argument for scoping them: the pre-push
+# hook's rule is that a name is never harmless, and a bare entry would exempt
+# one in every file this repo ever gains. `ALLOWLIST` is here on the same
+# principle rather than because it is a name — a finding label belongs to the
+# one script that prints it.
+
+scripts/calendar_filter.py :: Встреча
+scripts/emotional_keywords.py :: Владимира
+scripts/emotional_keywords.py :: Горецкого
+scripts/emotional_keywords.py :: Надежду
+scripts/leakcheck.py :: ALLOWLIST
+scripts/make_sample.py :: Iryna
+scripts/make_sample.py :: Marek
+scripts/make_sample.py :: Riverside
+scripts/make_sample.py :: Sobol
+scripts/make_sample.py :: Tomas
+scripts/make_sample.py :: Vrba
+scripts/make_sample.py :: Александр
+scripts/make_sample.py :: Ветров
+scripts/make_sample.py :: Глафира
+scripts/make_sample.py :: Глашу
+scripts/make_sample.py :: Линц
+scripts/make_sample.py :: Саша
+scripts/make_sample.py :: Тихонов
+scripts/milestone_ids.py :: Marek
+scripts/milestone_overlap.py :: Acme
+scripts/milestone_overlap.py :: Iryna
+scripts/milestone_overlap.py :: Lena
+scripts/milestone_overlap.py :: Marek
+scripts/milestone_overlap.py :: Sobol
+
+# --- taxonomy key names -----------------------------------------------
+# The code names the key; the private taxonomy holds the values. The key
+# appearing in both is the mechanism working, not a leak: the value it selects
+# never enters this repository.
+finance_institutions
+health_providers
+recreation_venues
+calendar_noise_keywords
+not_a_name
+name_qualifiers
+
+# The literal filename component in ".claude/skills/*/SKILL.md" path strings,
+# colliding with the English word "skill" in the corpus.
+SKILL
+
+# --- ANCHORED, file-scoped ----------------------------------------------
+# Anchored multi-word matcher literals reviewed and found to describe a DATA
+# FORMAT rather than one person's life — the only ground on which an ANCHORED
+# finding may be allowlisted. A recurring calendar title, a venue, a meeting or
+# an appointment does NOT belong here: it names the subject's week, and it gets
+# replaced with a generic pattern or moved to the taxonomy file beside the
+# corpus. That is the distinction the check exists to force.
+#
+# `WhatsApp Chat with` / `WhatsApp Chat -` are the filename decorations the
+# WhatsApp exporter itself writes, identical for every user of the app.
+# `SOURCE_TEXT_CAP =` is this repository's own constant, read out of its own
+# source by the enum-drift checker.
+
+scripts/build_whatsapp_db.py :: WhatsApp Chat with
+scripts/build_whatsapp_db.py :: WhatsApp Chat -
+scripts/enum_drift.py :: SOURCE_TEXT_CAP =
+
+# --- host-note collisions, file-scoped ----------------------------------
+# The host project's CLAUDE.md and domain notes describe THIS engine, so they
+# necessarily restate its vocabulary: a schema section name, a response-style
+# heading, a table column. The overlap is the two documents agreeing, not a
+# value carried out of the corpus. Scoped to the published file in each case,
+# never global.
+
+CLAUDE.md :: Response Style
+docs/stable-schema.md :: Life Chapters
+.claude/skills/fix-structure/SKILL.md :: Lifetime Periods
+scripts/people_refs.py :: Never None
+
+# The ANCHORED finding label, in the one script that prints it — same principle
+# as the ALLOWLIST label above.
+scripts/leakcheck.py :: ANCHORED

@@ -1,0 +1,16 @@
+# Copy to config.toml and edit. config.toml is gitignored.
+#
+# A fresh clone needs no config at all: put a profile in the in-tree, gitignored
+# profile/ and the gates run, and job files go to a temp directory outside any
+# repository. Set these only when the corpus lives somewhere else — a sibling
+# directory with its own backups, an external volume, a second corpus you are
+# testing against.
+#
+# Relative values resolve against the repository root. $PERSONAL_PROFILE_DIR
+# and $PERSONAL_OUTPUT_DIR override whatever is here, for a single run.
+#
+# Check what resolved:  python3 scripts/paths.py
+
+# profile_dir = "profile"           # active.json, stable.json, people.json, history.json
+# output_dir  = "/tmp/personal-jobs"   # job files read by the writers; the default is a temp dir, never a tree
+# corpus_dir  = "corpus"            # corpus.toml and eras.md describing your corpus

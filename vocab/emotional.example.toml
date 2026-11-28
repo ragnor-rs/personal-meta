@@ -1,0 +1,28 @@
+# Starter affect vocabulary. Copy to `vocab/emotional.toml` and tune.
+#
+# This is deliberately a small generic set, not a calibrated one. A real list
+# grows by running the checker and reading what it missed, and the stems it
+# ends up with are a fact about one corpus — which is why the tuned file is
+# gitignored and this one is not.
+#
+# Stems match at a word start with free suffixes, so `frustrat` covers
+# frustrated and frustration. Add a `negative_suffix` entry for any stem that
+# a word-start anchor alone does not disambiguate.
+
+scanned_fields = ["event", "impact", "source_text"]
+
+stems = [
+  "angry", "anxious", "burnout", "dread", "excit", "exhaust", "fear",
+  "frustrat", "grateful", "grief", "guilt", "hope", "joy", "lonely", "love",
+  "numb", "overwhelm", "panic", "proud", "regret", "reject", "relief",
+  "sad", "shame", "stress", "worr",
+  # A second language belongs here whenever the corpus has one: quotes keep
+  # the language they were written in, and an English-only list silently
+  # scores the extractor's own prose instead of the source.
+  "груст", "радост", "страх", "стыд", "тревог", "устал",
+]
+
+[negative_suffix]
+# "number" is not "numb"; "страхование" (insurance) is not "страх" (fear).
+numb = "er"
+"страх" = "ов"

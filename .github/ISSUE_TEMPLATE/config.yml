@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ragnor-rs/personal-meta/security/advisories/new
+    about: Report privately. Anything by which private data could reach a public artifact belongs here, not in an issue.
