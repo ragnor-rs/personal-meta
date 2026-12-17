@@ -1,0 +1,75 @@
+#!/bin/bash
+# Refuse to push anything that also exists in the private corpus.
+#
+# This runs the metadata tier of scripts/leakcheck.py — about nine seconds,
+# cheap enough that it never becomes the thing you reach for --no-verify to
+# skip. It is deliberately not the --deep tier: a four-minute pre-push gate
+# gets bypassed, and a gate that gets bypassed is decoration.
+#
+# Enable it once per clone (core.hooksPath is local config, not tracked):
+#
+#     git config core.hooksPath .githooks
+#
+# The deep tier is a separate, deliberate step before making the repo public:
+#
+#     python3 scripts/leakcheck.py --deep
+#
+# So is the advisory list. A PASS here means the blocking checks are clean; it
+# says nothing about the advisory terms, which are printed with their count and
+# have to be reviewed to zero before the repository goes public. Same tiering as
+# metadata-vs-deep: what a fast run did not look at, it says it did not look at.
+#
+# Exit codes from leakcheck: 0 clean, 1 findings, 2 no corpus to compare with.
+
+set -u
+
+REPO="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$REPO" || exit 0
+
+if [ ! -f scripts/leakcheck.py ]; then
+    exit 0
+fi
+
+output="$(python3 scripts/leakcheck.py 2>&1)"
+status=$?
+
+case "$status" in
+    0)
+        echo "pre-push: leakcheck PASS (metadata tier)"
+        exit 0
+        ;;
+    2)
+        # No corpus — a fork, a CI runner, a fresh clone. The scan cannot run,
+        # so it says so rather than reporting a clean it did not establish.
+        # Same convention as the SKIP verdicts in quality-gates.md: a check
+        # that cannot be satisfied is never silently counted as satisfied.
+        echo "pre-push: leakcheck SKIPPED — no corpus to compare against."
+        echo "          This push was NOT checked for private data."
+        exit 0
+        ;;
+    *)
+        echo "$output"
+        echo
+        echo "pre-push: BLOCKED — see the findings above."
+        echo
+        echo "          Fix the file, or if the overlap is genuinely harmless,"
+        echo "          add it to leakcheck-allow.txt with its reason, scoped to"
+        echo "          the file it was reviewed in: 'path/to/file :: value'. A"
+        echo "          name, a place, an institution, a venue, a quoted message"
+        echo "          or an identifier is never harmless."
+        echo
+        echo "          A REVERSE finding's value comes from the corpus, so never"
+        echo "          write that value as an entry — name the tracked file's own"
+        echo "          spelling. An ALLOWLIST finding means an entry is the only"
+        echo "          thing publishing its string: that entry is itself a leak."
+        echo
+        echo "          An ANCHORED finding is not a corpus overlap at all: it is a"
+        echo "          matcher literal anchoring a complete multi-word match, which"
+        echo "          asserts that exact string occurs in your own data. Only a"
+        echo "          data format may be allowlisted — a calendar title, a venue"
+        echo "          or an appointment gets a generic pattern or the taxonomy file."
+        echo
+        echo "          Deliberate override: git push --no-verify"
+        exit 1
+        ;;
+esac

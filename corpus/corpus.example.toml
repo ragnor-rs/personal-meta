@@ -1,0 +1,22 @@
+# Starter corpus settings. Copy to corpus/corpus.toml and describe YOUR corpus.
+# The real file is gitignored: dates, languages, volumes and tuned weights
+# describe a person. Any key left out falls back to the value here.
+
+languages = ["en"]            # languages your sources are written in
+first_year = 0                # earliest year you have material for; 0 = read it from history.json
+
+# Coverage formula. Uncalibrated starting points, not measurements.
+telegram_day_weight = 0.5     # expected milestones per active telegram day
+email_weights = [[1000, 5]]   # [annual emails below, emails per expected milestone]
+email_weight_max = 10         # weight once every threshold is passed
+
+keep_tz_offset_hours = 0.0    # fixed offset for Google Keep stamps; never change after first import
+excluded_chat_types = ["saved_messages"]   # telegram chat types never imported
+
+# Domestic phone numbers: trunk_prefix + national number -> +country_code.
+# Empty trunk_prefix disables the rewrite.
+trunk_prefix = ""
+country_code = ""
+national_length = 0           # digits including the trunk prefix
+
+extra_sources = []            # source tokens beyond docs/people-schema.md -> Sources Enum

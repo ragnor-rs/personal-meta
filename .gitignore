@@ -1,0 +1,121 @@
+# This file is the ONLY ignore rule this repository has. It used to rely on the
+# parent repository's `*/sources/` pattern; that rule does not travel, so every
+# path that must never be published is listed here in full.
+
+# Every JSON file, at any depth. The profile and the writer job files can live
+# outside this repository entirely (see config.example.toml), but a dump, an
+# export or an agent's scratch file lands in the tree routinely. A
+# format rule cannot be defeated by moving a file the way a path rule can.
+# Anything that has to ship is un-ignored by name below, so publishing a JSON
+# is a deliberate, visible act.
+*.json
+
+# The other formats interim corpus data arrives in, on the same reasoning: this
+# repository publishes code and instructions, and it tracks only .py, .md, .sh,
+# .txt, .yml and .toml. Anything in a data format is therefore either a dump, an
+# export or an agent's scratch file, whatever directory it lands in. `*.json`
+# alone does not cover them — `.jsonl` is a different extension, a sample draw
+# is `.tsv`, a Drive export is `.csv` or `.xlsx`, a message corpus is `.db`.
+*.jsonl
+*.ndjson
+*.csv
+*.tsv
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+*.ics
+*.vcf
+*.xlsx
+*.xls
+
+# The default data locations, per scripts/paths.py. They are ignored whether or
+# not anything is in them, because the default is what an unconfigured clone
+# writes to: config.toml points this installation elsewhere, and a rule that
+# assumed that would stop protecting anyone who never wrote a config.
+profile/
+scripts/output/*
+# The directory's contract: what a job file is, and what its presence asserts.
+# It documents the default location, so it belongs beside it rather than in docs/.
+!scripts/output/README.md
+
+# Where the data actually lives on this machine. config.example.toml is the
+# tracked copy; the real one names a path that is nobody else's business.
+config.toml
+
+# Day logs. A working day's time-log entry is `.txt` — a format this repository
+# otherwise tracks, so no other rule here would stop one. A tool outside this
+# repository can be configured to write them under this path, and each one names
+# a client and the hours billed to them: the host's business, never this
+# repository's. The directory is ignored whether or not anything is in it,
+# because the rule has to hold before the first one lands.
+day-logs/
+
+# Raw corpora. Message databases, exported archives, contact dumps, media.
+# Nothing under here is publishable and nothing under here is re-derivable from
+# what is, so the rule is the whole directory, never a per-file list.
+sources/
+
+# Credentials. Secrets are expected to live outside the tree entirely
+# ($PERSONAL_TG_SECRETS_DIR, default ~/.config/personal-telegram), but an older
+# layout kept them here and a migration can leave one behind.
+*.env
+.env.*
+*.session
+credentials.*
+secrets.*
+*_credentials.*
+*_secrets.*
+
+# Archives of this directory, including the pre-publication backup.
+_meta-backup-*.tar.gz
+*.bak
+*.bak.*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Temporary
+*.tmp
+*.temp
+*.log
+
+# Matcher vocabularies. The word lists the matchers run on are installation
+# data, not engine logic: the affect stems were chosen against this corpus's
+# own collisions, and the calendar category words are the ones this diary
+# actually uses. A list of them is a description of the life it indexes, so the
+# engine ships the `.example` starters and reads the real lists from here.
+# `.toml` is otherwise a tracked format, so this has to be a path rule.
+vocab/*
+!vocab/*.example.toml
+!vocab/README.md
+
+# Local, corpus-coupled analysis scripts — never published.
+# A naming convention rather than a path list, for the same reason *.json is
+# ignored at any depth: a path rule gets defeated by moving the file, and a
+# list of names has to be remembered at the moment somebody writes the next one.
+scripts/local_*.py
+
+# The description of the corpus: which sources exist, when they start and stop,
+# its languages and tuned weights. Only the README and the starters ship.
+corpus/*
+!corpus/*.example.toml
+!corpus/*.example.md
+!corpus/README.md
