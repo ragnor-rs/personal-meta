@@ -1,0 +1,4 @@
+# The engine is standard library only. This single dependency is needed
+# exclusively by scripts/telegram_incremental.py, which imports it lazily —
+# every other script runs on a bare Python 3.11+.
+telethon>=1.36

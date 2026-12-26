@@ -1,0 +1,44 @@
+# Starter calendar category vocabulary. Copy to `vocab/calendar.toml` and tune.
+#
+# Deliberately thin and generic. The words a real list ends up with are the
+# ones a particular diary uses — its clinics, its venues, its recurring
+# routines — which is why the tuned file is gitignored and this one is not.
+# Named entities (specific providers, venues, institutions) do not belong here
+# at all: those come from the taxonomy file in the profile directory.
+#
+# Every value is a regex FRAGMENT, joined with `|` by the loader, so `\b`, `\s`
+# and `$` are available. Matching is case-insensitive.
+
+noise_keywords = ["Workout", "Lunch", "Dinner", "Breakfast", "Groceries"]
+
+# Matched as `<term>$`.
+noise_suffixes = ["birthday", "routine"]
+
+# Matched as `^\d+\.\s*<term>` — a numbered heading, not an event.
+noise_domain_prefixes = ["Health", "Career", "Finances", "Recreation"]
+
+# Anchored at the start of the title.
+travel_prefixes = ["To\\s", "Trip\\s+to\\s", "Flight\\s", "Train\\s", "Meet\\s"]
+travel_terms = ["To\\s", "Trip\\s+to\\s", "Flight\\s", "Train\\s", "Airport\\s"]
+
+errand_terms = ["delivery", "preparation", "\\bdocs\\b", "check$"]
+
+health_terms = ["clinic", "doctor", "dentist", "hospital", "Dr\\.", "MD\\b"]
+
+finance_terms = ["\\bbank\\b", "invoice", "account", "\\btax\\b", "contract"]
+
+recreation_terms = [
+  "concert", "lecture", "festival", "exhibition", "museum", "galler",
+  "theatre", "movie", "party", "karaoke", "workshop",
+]
+
+career_terms = ["standup", "sprint", "interview", "\\breview\\b", "client", "offer"]
+
+# Anchored at the start, followed by `\b`.
+family_context_terms = ["Father", "Mother", "Brother", "Sister", "Dad", "Mom", "Parent"]
+
+# Whole words.
+family_summary_words = ["bro", "brother", "dad", "mom", "parents", "father", "mother", "sis", "sister"]
+
+# Stems, matched with a free `\w*` tail.
+family_summary_stems = []
