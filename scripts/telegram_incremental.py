@@ -105,6 +105,21 @@ MEDIA_DIR = SOURCES_DIR / "telegram_media"
 # before get_or_create_chat(), so the `chats` row is never recreated either —
 # without that, a wiped chat reads as new and gets pulled back in full.
 EXCLUDED_CHAT_TYPES = set(paths.CORPUS["excluded_chat_types"])
+# Single chats never imported, by telegram_id: a title drifts, an id does not.
+EXCLUDED_CHAT_IDS = {abs(int(i)) for i in paths.CORPUS["excluded_chat_ids"]}
+
+
+def is_excluded(chat_type, tg_id):
+    """True for a chat no mode may import, by its type or by its own telegram_id."""
+    return (chat_type in EXCLUDED_CHAT_TYPES
+            or (tg_id is not None and abs(int(tg_id)) in EXCLUDED_CHAT_IDS))
+
+
+def refuse_excluded(tg_id, name, chat_type):
+    """Stop a single-chat mode aimed at an excluded chat whose old rows still resolve."""
+    if is_excluded(chat_type, tg_id):
+        raise SystemExit(f"{name} (telegram_id={tg_id}) is excluded in corpus.toml; nothing fetched.")
+
 
 # What the Desktop export wrote into `photo` / `file` when media was not included.
 NOT_INCLUDED = "(File not included. Change data exporting settings to download.)"
@@ -766,6 +781,7 @@ async def backfill_mode(client, conn, args):
     default for every dialog.
     """
     chat_id, tg_id, chat_name, chat_type = resolve_chat(conn, args.chat[0])
+    refuse_excluded(tg_id, chat_name, chat_type)
     lo, hi, have = conn.execute(
         "SELECT MIN(message_id), MAX(message_id), COUNT(*) FROM messages WHERE chat_id = ?",
         (chat_id,),
@@ -824,6 +840,7 @@ async def download_media_mode(client, conn, args):
     accepted = set().union(*(MEDIA_TYPE_ALIASES[t] for t in wanted))
 
     chat_id, tg_id, chat_name, chat_type = resolve_chat(conn, args.chat[0])
+    refuse_excluded(tg_id, chat_name, chat_type)
     start = parse_day(args.from_date)
     end = parse_day(args.to_date, end_of_day=True)
     if start and end and end <= start:
@@ -919,7 +936,7 @@ async def download_media_mode(client, conn, args):
 def parse_args():
     p = argparse.ArgumentParser(
         description="Incremental Telegram export. Default run syncs new message text for "
-                    "every chat except excluded_chat_types; media is off unless --download-media "
+                    "every chat not excluded in corpus.toml; media is off unless --download-media "
                     "is passed. Scope a sync with --chat and/or --from-date/--to-date."
     )
     p.add_argument("--download-media", action="store_true",
@@ -938,7 +955,7 @@ def parse_args():
     p.add_argument("--chat", action="append", metavar="SPEC",
                    help="Chat to act on: telegram_id, 'db:<internal id>', or (part of) the "
                         "name. Repeatable in sync mode; exactly one in --download-media and "
-                        "--backfill mode. Omitted in a sync = every chat except excluded_chat_types")
+                        "--backfill mode. Omitted in a sync = every chat not excluded in corpus.toml")
     p.add_argument("--from-date",
                    help="Inclusive start, YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS (local time). "
                         "In sync mode this replaces the resume-from-last-id walk")
@@ -1091,7 +1108,7 @@ async def main():
         name = dialog.name or "Unknown"
         chat_type = classify_chat(entity)
 
-        if chat_type in EXCLUDED_CHAT_TYPES:
+        if is_excluded(chat_type, tg_id):
             print(f"  [{i+1}/{len(dialogs)}] SKIP {name} ({chat_type}) — excluded corpus")
             stats["excluded"] += 1
             continue
@@ -1209,7 +1226,8 @@ async def main():
               f"unseen chats: {stats['new_chats']}")
         print(f"Skipped as already current: {stats['up_to_date']}  "
               f"outside the window: {stats['outside_window']}")
-        print(f"Excluded chats: {stats['excluded']} ({', '.join(sorted(EXCLUDED_CHAT_TYPES))})")
+        print(f"Excluded chats: {stats['excluded']} (by type: {', '.join(sorted(EXCLUDED_CHAT_TYPES))}; "
+          f"by id: {len(EXCLUDED_CHAT_IDS)} configured)")
         conn.close()
         await client.disconnect()
         return
@@ -1224,7 +1242,8 @@ async def main():
     print(f"Inserted: {stats['inserted']}, Skipped: {stats['skipped']}, Errors: {stats['errors']}")
     print(f"Chats already current (no API call): {stats['up_to_date']}  "
           f"outside the window: {stats['outside_window']}")
-    print(f"Excluded chats: {stats['excluded']} ({', '.join(sorted(EXCLUDED_CHAT_TYPES))})")
+    print(f"Excluded chats: {stats['excluded']} (by type: {', '.join(sorted(EXCLUDED_CHAT_TYPES))}; "
+          f"by id: {len(EXCLUDED_CHAT_IDS)} configured)")
 
     # Dedup: remove messages from supergroups that also exist in their old private_group shell
     # Uses old_group_id column to identify migration pairs

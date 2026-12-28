@@ -12,6 +12,7 @@ email_weight_max = 10         # weight once every threshold is passed
 
 keep_tz_offset_hours = 0.0    # fixed offset for Google Keep stamps; never change after first import
 excluded_chat_types = ["saved_messages"]   # telegram chat types never imported
+excluded_chat_ids = []        # single telegram chats never imported, by telegram_id
 
 # Domestic phone numbers: trunk_prefix + national number -> +country_code.
 # Empty trunk_prefix disables the rewrite.

@@ -18,9 +18,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 # Single source of truth for the exclusion, so the two ingest paths cannot diverge:
-# a chat type skipped by the live sync but accepted from a Desktop export would
+# a chat skipped by the live sync but accepted from a Desktop export would
 # come back through this door and the exclusion would be hollow.
-from telegram_incremental import EXCLUDED_CHAT_TYPES
+from telegram_incremental import is_excluded
 
 
 DB_PATH = Path(__file__).parent.parent / "sources" / "telegram.db"
@@ -286,7 +286,7 @@ def main():
         chat_type = chat.get("type", "unknown")
         messages = chat.get("messages", [])
 
-        if chat_type in EXCLUDED_CHAT_TYPES:
+        if is_excluded(chat_type, chat_tg_id):
             print(f"  [{i+1}/{len(chats)}] SKIP {chat_name} ({chat_type}) — excluded corpus")
             stats["excluded"] += 1
             continue
@@ -320,7 +320,7 @@ def main():
             chat_type = chat.get("type", "unknown")
             messages = chat.get("messages", [])
 
-            if chat_type in EXCLUDED_CHAT_TYPES:
+            if is_excluded(chat_type, chat_tg_id):
                 print(f"  [{i+1}/{len(left_chats)}] SKIP {chat_name} ({chat_type}) — excluded corpus")
                 stats["excluded"] += 1
                 continue

@@ -14,7 +14,7 @@ One script does all of it: `_meta/scripts/telegram_incremental.py`, run from `_m
 cd _meta/scripts && python3 telegram_incremental.py
 ```
 
-That is: new messages only (each chat resumes from its own last stored message id), every chat, **no media**, excluded chat types skipped. Do not add flags the user did not ask for.
+That is: new messages only (each chat resumes from its own last stored message id), every chat, **no media**, excluded chats skipped. Do not add flags the user did not ask for.
 
 ## Picking the run
 
@@ -37,7 +37,7 @@ That is: new messages only (each chat resumes from its own last stored message i
 
 An ambiguous spec stops the run and prints the candidates with their telegram_ids; re-run with the id, never guess which one was meant. A chat the account has **left** keeps its DB rows but has no live dialog, so it cannot be synced at all — say so rather than reporting zero new messages.
 
-Chat types in `excluded_chat_types` (`corpus.toml`) are excluded unconditionally, including when named explicitly.
+Chat types in `excluded_chat_types` and single chats in `excluded_chat_ids` (telegram_ids, both in `corpus.toml`) are excluded unconditionally, including when named explicitly.
 
 ## Scoping by date
 
